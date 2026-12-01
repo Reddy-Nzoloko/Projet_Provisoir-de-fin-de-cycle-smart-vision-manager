@@ -20,9 +20,9 @@ if ($letters !== '') {
 }
 
 $form = $editing ?? [
-    'id_equipement' => '', 'id_station' => '', 'nom_equipement' => '', 'code_equipement' => '',
-    'type_equipement' => 'autre', 'fabricant' => '', 'modele' => '', 'numero_serie' => '',
-    'adresse_ip_gestion' => '', 'masque_sous_reseau' => '', 'adresse_mac' => '', 'role_equipement' => 'autre',
+    'id_equipement' => '', 'id_antenne_ptp' => '', 'nom_equipement' => '', 'code_equipement' => '',
+    'type_equipement' => 'autre', 'modele' => '',
+    'adresse_ip_gestion' => '', 'masque_sous_reseau' => '', 'role_equipement' => 'autre',
     'statut' => 'actif', 'date_installation' => '', 'notes' => '',
 ];
 ?>
@@ -89,28 +89,25 @@ $form = $editing ?? [
                 </div>
             </div>
 
-            <label class="mt-4 block text-sm font-medium" for="id_station">Station</label>
-            <select id="id_station" name="id_station" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
-                <option value="">Aucune station</option>
-                <?php foreach ($stations as $station): ?>
-                    <option value="<?= (int) $station['id_station'] ?>" <?= (int) $form['id_station'] === (int) $station['id_station'] ? 'selected' : '' ?>><?= $escape($station['nom_station']) ?></option>
+            <label class="mt-4 block text-sm font-medium" for="id_antenne_ptp">Antenne PTP de rattachement</label>
+            <select id="id_antenne_ptp" name="id_antenne_ptp" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                <option value="">Aucune antenne PTP</option>
+                <?php foreach ($antennas as $antenna): ?>
+                    <option value="<?= (int) $antenna['id_equipement'] ?>" <?= (int) ($form['id_antenne_ptp'] ?? 0) === (int) $antenna['id_equipement'] ? 'selected' : '' ?>><?= $escape($antenna['nom_equipement']) ?></option>
                 <?php endforeach; ?>
             </select>
 
             <div class="mt-4 grid grid-cols-2 gap-3">
-                <div><label class="block text-sm font-medium" for="fabricant">Fabricant</label><input id="fabricant" name="fabricant" maxlength="100" value="<?= $escape($form['fabricant']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm"></div>
                 <div><label class="block text-sm font-medium" for="modele">Modèle</label><input id="modele" name="modele" maxlength="100" value="<?= $escape($form['modele']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm"></div>
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-3">
-                <div><label class="block text-sm font-medium" for="numero_serie">N° série</label><input id="numero_serie" name="numero_serie" maxlength="120" value="<?= $escape($form['numero_serie']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm"></div>
                 <div><label class="block text-sm font-medium" for="date_installation">Installation</label><input id="date_installation" name="date_installation" type="date" value="<?= $escape($form['date_installation']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm"></div>
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-3">
                 <div><label class="block text-sm font-medium" for="adresse_ip_gestion">IP gestion</label><input id="adresse_ip_gestion" name="adresse_ip_gestion" maxlength="45" value="<?= $escape($form['adresse_ip_gestion']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm"></div>
                 <div><label class="block text-sm font-medium" for="masque_sous_reseau">Masque / préfixe</label><input id="masque_sous_reseau" name="masque_sous_reseau" maxlength="45" value="<?= $escape($form['masque_sous_reseau'] ?? '') ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" placeholder="255.255.255.0 ou /24"></div>
-                <div><label class="block text-sm font-medium" for="adresse_mac">Adresse MAC</label><input id="adresse_mac" name="adresse_mac" maxlength="17" value="<?= $escape($form['adresse_mac']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm" placeholder="AA:BB:CC:DD:EE:FF"></div>
             </div>
 
             <label class="mt-4 block text-sm font-medium" for="role_equipement">Rôle</label>
@@ -131,7 +128,7 @@ $form = $editing ?? [
             <div class="border-b border-stone-100 px-5 py-4"><h2 class="text-sm font-semibold"><?= count($equipments) ?> équipement<?= count($equipments) > 1 ? 's' : '' ?></h2></div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead class="border-b border-stone-100 text-xs uppercase text-stone-400"><tr><th class="px-5 py-3">Équipement</th><th class="px-5 py-3">Type</th><th class="px-5 py-3">Adresse IP</th><th class="px-5 py-3">Date d’entrée</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3">Station</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
+                    <thead class="border-b border-stone-100 text-xs uppercase text-stone-400"><tr><th class="px-5 py-3">Équipement</th><th class="px-5 py-3">Type</th><th class="px-5 py-3">Adresse IP</th><th class="px-5 py-3">Date d’entrée</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3">Antenne PTP</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
                     <tbody>
                     <?php if ($equipments === []): ?>
                         <tr><td colspan="7" class="px-5 py-12 text-center text-stone-500">Aucun équipement enregistré.</td></tr>
@@ -147,7 +144,7 @@ $form = $editing ?? [
                             </td>
                             <td class="px-5 py-4 text-stone-600"><?= $item['date_installation'] ? $escape(date('d/m/Y', strtotime($item['date_installation']))) : 'Non renseignée' ?></td>
                             <td class="px-5 py-4"><?= $escape(str_replace('_', ' ', ucfirst($item['statut']))) ?></td>
-                            <td class="px-5 py-4 text-stone-600"><?= $escape($item['nom_station'] ?: 'Non affecté') ?></td>
+                            <td class="px-5 py-4 text-stone-600"><?= $escape($item['nom_antenne_ptp'] ?: 'Non affecté') ?></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
                                     <a href="index.php?action=equipements&amp;edit=<?= (int) $item['id_equipement'] ?>" class="rounded-lg border border-stone-200 px-3 py-2 text-xs hover:bg-stone-50">Modifier</a>

@@ -114,16 +114,13 @@ CREATE TABLE stations (
 
 CREATE TABLE equipements (
   id_equipement BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  id_station BIGINT UNSIGNED NULL,
+  id_antenne_ptp BIGINT UNSIGNED NULL,
   nom_equipement VARCHAR(150) NOT NULL,
-  code_equipement VARCHAR(60) NOT NULL UNIQUE,
+  code_equipement VARCHAR(60) NOT NULL,
   type_equipement VARCHAR(100) NOT NULL DEFAULT 'autre',
-  fabricant VARCHAR(100) NULL,
   modele VARCHAR(100) NULL,
-  numero_serie VARCHAR(120) NULL,
   adresse_ip_gestion VARCHAR(45) NULL,
   masque_sous_reseau VARCHAR(45) NULL,
-  adresse_mac VARCHAR(17) NULL,
   role_equipement ENUM('central','distribution','client','autre') NOT NULL DEFAULT 'autre',
   statut ENUM('actif','inactif','maintenance','hors_ligne','retire') NOT NULL DEFAULT 'actif',
   date_installation DATE NULL,
@@ -131,12 +128,12 @@ CREATE TABLE equipements (
   notes TEXT NULL,
   date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   date_modification TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT fk_equipements_station FOREIGN KEY (id_station) REFERENCES stations(id_station)
+  CONSTRAINT fk_equipements_antenne_ptp FOREIGN KEY (id_antenne_ptp) REFERENCES equipements(id_equipement)
     ON UPDATE CASCADE ON DELETE SET NULL,
-  INDEX idx_equipements_station (id_station),
+  INDEX idx_equipements_antenne_ptp (id_antenne_ptp),
+  INDEX idx_equipements_code (code_equipement),
   INDEX idx_equipements_type_statut (type_equipement, statut),
-  INDEX idx_equipements_ip (adresse_ip_gestion),
-  INDEX idx_equipements_mac (adresse_mac)
+  INDEX idx_equipements_ip (adresse_ip_gestion)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE liaisons_reseau (

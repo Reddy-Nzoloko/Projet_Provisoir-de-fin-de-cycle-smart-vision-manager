@@ -62,9 +62,7 @@ final class EquipmentController
                                 $success = 'Équipement enregistré.';
                             }
                         } catch (PDOException $exception) {
-                            $error = ($exception->errorInfo[1] ?? null) === 1062
-                                ? 'Ce code équipement est déjà utilisé.'
-                                : 'Impossible d’enregistrer cet équipement.';
+                            $error = 'Impossible d’enregistrer cet équipement.';
                         }
                     }
                 }
@@ -72,12 +70,13 @@ final class EquipmentController
         }
 
         $equipments = $this->equipment->all();
-        $stations = $this->equipment->stations();
         $editing = null;
 
         if (isset($_GET['edit']) && is_string($_GET['edit']) && ctype_digit($_GET['edit'])) {
             $editing = $this->equipment->find((int) $_GET['edit']);
         }
+
+        $antennas = $this->equipment->ptpAntennas($editing === null ? null : (int) $editing['id_equipement']);
 
         require __DIR__ . '/../Views/equipements/index.php';
     }
@@ -118,9 +117,18 @@ final class EquipmentController
             return 'Saisissez un type d’équipement (100 caractères maximum).';
         }
 
-        $mac = trim($this->postString('adresse_mac'));
-        if ($mac !== '' && !preg_match('/^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/', $mac)) {
-            return 'Saisissez une adresse MAC au format AA:BB:CC:DD:EE:FF.';
+        $antennaId = trim($this->postString('id_antenne_ptp'));
+        if ($antennaId !== '') {
+            if (!ctype_digit($antennaId) || (int) $antennaId < 1) {
+                return 'Sélectionnez une antenne PTP valide.';
+            }
+
+            $equipmentId = trim($this->postString('id_equipement'));
+            if (($equipmentId !== '' && ctype_digit($equipmentId) && (int) $equipmentId === (int) $antennaId)
+                || !$this->equipment->isPtpAntenna((int) $antennaId)
+            ) {
+                return 'Sélectionnez une antenne PTP existante différente de cet équipement.';
+            }
         }
 
         $ip = trim($this->postString('adresse_ip_gestion'));
@@ -171,19 +179,16 @@ final class EquipmentController
 
     private function data(): array
     {
-        $stationId = $this->postString('id_station');
+        $antennaId = $this->postString('id_antenne_ptp');
 
         return [
-            'id_station' => $stationId === '' ? null : (int) $stationId,
+            'id_antenne_ptp' => $antennaId === '' ? null : (int) $antennaId,
             'nom_equipement' => trim($this->postString('nom_equipement')),
             'code_equipement' => trim($this->postString('code_equipement')),
             'type_equipement' => trim($this->postString('type_equipement')),
-            'fabricant' => $this->nullable('fabricant'),
             'modele' => $this->nullable('modele'),
-            'numero_serie' => $this->nullable('numero_serie'),
             'adresse_ip_gestion' => $this->nullable('adresse_ip_gestion'),
             'masque_sous_reseau' => $this->nullable('masque_sous_reseau'),
-            'adresse_mac' => $this->nullable('adresse_mac'),
             'role_equipement' => $this->postString('role_equipement'),
             'statut' => $this->postString('statut'),
             'date_installation' => $this->nullable('date_installation'),
