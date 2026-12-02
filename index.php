@@ -9,9 +9,11 @@ require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/app/Models/User.php';
 require __DIR__ . '/app/Models/Dashboard.php';
 require __DIR__ . '/app/Models/Equipment.php';
+require __DIR__ . '/app/Models/Client.php';
 require __DIR__ . '/app/Controllers/AuthController.php';
 require __DIR__ . '/app/Controllers/DashboardController.php';
 require __DIR__ . '/app/Controllers/EquipmentController.php';
+require __DIR__ . '/app/Controllers/ClientController.php';
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
@@ -20,6 +22,7 @@ use App\Core\Database;
 use App\Core\Session;
 use App\Models\Dashboard;
 use App\Models\Equipment;
+use App\Models\Client;
 use App\Models\User;
 
 try {
@@ -60,6 +63,22 @@ try {
         }
 
         (new \App\Controllers\EquipmentController(new Equipment($connection)))->index();
+        exit;
+    }
+
+    if ($action === 'clients') {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            header('Allow: GET, POST');
+            exit;
+        }
+
+        if (Auth::user() === null) {
+            header('Location: index.php?action=login', true, 303);
+            exit;
+        }
+
+        (new \App\Controllers\ClientController(new Client($connection)))->index();
         exit;
     }
 
