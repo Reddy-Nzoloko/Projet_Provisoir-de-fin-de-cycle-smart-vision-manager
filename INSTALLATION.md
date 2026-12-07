@@ -1,42 +1,121 @@
-# Démarrage local
+# Installation et fonctionnement
 
-## Prérequis
+Ce guide décrit l’état attendu de l’application après chaque étape et ce qui se passe lorsqu’on l’utilise. Il s’adresse à une installation locale XAMPP comme à une base déjà créée.
 
-- PHP 8.1 ou supérieur avec `pdo_mysql`
-- MySQL ou MariaDB démarré (XAMPP convient)
-- Apache avec `mod_rewrite` et les fichiers `.htaccess` activés
-- Accès Internet pour Tailwind CSS, Chart.js et la police distante pendant ce prototype
+## 1. Préparer l’environnement
 
-## Installation
+**Action**
 
-1. Créez la base de données en important `script.sql` dans MySQL. **Ce script supprime les tables existantes de cette base avant de les recréer.**
-2. Vérifiez les paramètres de connexion dans l’environnement PHP :
+- Démarrez Apache et MySQL depuis le panneau XAMPP.
+- Vérifiez que PHP 8.1 ou supérieur dispose de l’extension `pdo_mysql`.
+- Gardez l’accès à Internet pour le chargement de Tailwind CSS et de Chart.js depuis leur CDN.
 
-   - `DB_HOST` (par défaut `127.0.0.1`)
-   - `DB_PORT` (par défaut `3306`)
-   - `DB_DATABASE` (par défaut `smart_vision_manager`)
-   - `DB_USERNAME` (par défaut `root`)
-   - `DB_PASSWORD` (par défaut vide, configuration locale XAMPP uniquement)
+**État attendu** : Apache et MySQL sont démarrés; le dossier du projet est accessible, par exemple à l’adresse `http://localhost/Smart_vision_Manager/`.
 
-3. Configurez l’envoi des liens de réinitialisation dans l’environnement PHP :
+**Fonctionnement** : Apache exécute les fichiers PHP. L’application ouvre une connexion PDO à MySQL à chaque requête; elle ne démarre pas le serveur MySQL et ne crée pas automatiquement les tables.
 
-   - `APP_BASE_URL` (par exemple `http://localhost/Smart_vision_Manager` en local, ou l’URL HTTPS publique en production)
-   - `MAIL_FROM` (adresse d’expédition valide, par exemple `noreply@example.com`)
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`
-   - `SMTP_ENCRYPTION` (`tls` pour le port 587 ou `ssl` pour le port 465)
+## 2. Créer le schéma initial (nouvelle base uniquement)
 
-   L’envoi utilise PHPMailer via SMTP authentifié. Pour Gmail, utilisez `smtp.gmail.com`, le port `587`, le chiffrement `tls` et un mot de passe d’application Google (pas le mot de passe normal du compte). Configurez ces variables dans l’environnement Windows utilisé par Apache, puis redémarrez Apache. Ne mettez jamais le mot de passe SMTP dans les fichiers suivis par Git. Le compte utilisateur doit aussi avoir une adresse e-mail enregistrée.
+**Action** : dans phpMyAdmin, ouvrez l’onglet **Importer** et importez [`script.sql`](./script.sql).
 
-4. Ouvrez l’application via Apache, par exemple `http://localhost/Smart_vision_Manager/`.
+> **Attention :** ce script supprime et recrée les tables de `smart_vision_manager`. Ne l’exécutez pas sur une base qui contient des données à conserver.
 
-5. Pour mettre à jour une base déjà installée, exécutez les migrations applicables : `001_password_resets.sql` pour la récupération de mot de passe, `003_custom_equipment_types.sql` pour les types personnalisés, `004_equipment_subnet_mask.sql` pour les masques de sous-réseau, `005_equipment_ptp_relationship.sql` pour le rattachement aux antennes PTP et la suppression des champs fabricant, numéro de série et adresse MAC, puis `006_client_accounts.sql` pour les comptes clients. Les anciens rattachements à une station restent conservés dans la base, mais ne sont plus utilisés par l’application. Ne relancez pas `script.sql` sur une base contenant des données : il supprime les tables existantes.
+**État attendu** : la base contient les tables de l’application et les rôles prédéfinis. Aucun compte administrateur ni compte client n’est créé.
 
-Le schéma initialise les rôles mais aucun compte. Lors de la première visite, ouvrez « Créer le compte administrateur » sur la page de connexion : cette configuration n’est possible que tant qu’aucun utilisateur n’existe. Le mot de passe (12 à 72 octets) est haché avec `password_hash()`. Les connexions sont réservées aux comptes actifs; les connexions, déconnexions et la création initiale sont inscrites au journal d’audit.
+**Fonctionnement** : ce schéma stocke les comptes, les clients, les équipements, les accès, les abonnements et les mesures. Les comptes initiaux sont créés ensuite par l’application ou par l’administrateur, pas avec un mot de passe prédéfini dans le SQL.
 
-Le tableau de bord requiert une session authentifiée. Les formulaires de connexion, de configuration et de déconnexion utilisent une protection CSRF; la déconnexion accepte uniquement une requête POST. En production, servez impérativement l’application en HTTPS et configurez les identifiants MySQL avec un compte dédié, non avec l’utilisateur local `root`.
+## 3. Configurer la connexion à MySQL
 
-## Espace client
+**Action** : vérifiez les variables d’environnement disponibles pour PHP/Apache :
 
-L’accès client est disponible depuis « Accéder à votre espace » sur la page de connexion. Il n’y a pas d’inscription publique : dans le module **Clients**, l’administrateur définit un mot de passe client (12 à 72 octets) lors de la création ou de la modification de sa fiche. Le client se connecte avec son code client et ce mot de passe. Seuls les comptes clients actifs peuvent se connecter; leur espace affiche leurs propres abonnements et les mesures de consommation disponibles sur les 30 derniers jours. Les mots de passe sont stockés sous forme de hachage et ne sont jamais réaffichés dans le formulaire.
+| Variable | Valeur par défaut |
+|---|---|
+| `DB_HOST` | `127.0.0.1` |
+| `DB_PORT` | `3306` |
+| `DB_DATABASE` | `smart_vision_manager` |
+| `DB_USERNAME` | `root` |
+| `DB_PASSWORD` | vide (configuration locale XAMPP uniquement) |
 
-Le chargement Tailwind par CDN sert à démarrer rapidement l’interface ; pour un déploiement, compilez Tailwind localement et épinglez les versions des dépendances front-end.
+Si une variable est définie, elle doit correspondre à la configuration MySQL. Après une modification de l’environnement utilisé par Apache, redémarrez Apache.
+
+**État attendu** : l’application se connecte au schéma configuré et affiche l’écran de connexion ou le tableau de bord; elle n’affiche pas l’erreur de base de données.
+
+**Fonctionnement** : la connexion est centralisée dans `app/Core/Database.php`. Si le service MySQL, les identifiants, le nom du schéma ou une table nécessaire pose problème, le détail technique est écrit dans le journal d’erreurs PHP/Apache. L’écran utilisateur ne donne pas les détails de connexion.
+
+### Comprendre « Base de données indisponible »
+
+Ce message est générique : il peut signaler une connexion impossible **ou une table manquante**. Consultez `C:\xampp\apache\logs\error.log` juste après avoir reproduit l’erreur :
+
+- `Connection refused`, `Access denied` ou `Unknown database` : vérifiez que MySQL est démarré, puis `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD`.
+- `Base table or view not found` : la connexion fonctionne, mais la table mentionnée dans le journal n’existe pas encore. Appliquez la migration qui la crée; ne réimportez pas `script.sql` sur une base existante.
+- Par exemple, `Table 'smart_vision_manager.comptes_clients' doesn't exist` indique que la migration `006_client_accounts.sql` n’a pas encore été appliquée.
+
+**État attendu après correction** : le message ne réapparaît plus et la page demandée se charge.
+
+## 4. Mettre à jour une base déjà installée
+
+**Action** : dans phpMyAdmin, sélectionnez `smart_vision_manager`, ouvrez **SQL**, puis exécutez le contenu de chaque migration applicable, une seule fois, depuis `database/migrations/` :
+
+| Migration | Ajout ou modification |
+|---|---|
+| `001_password_resets.sql` | Table requise pour la réinitialisation des mots de passe. |
+| `003_custom_equipment_types.sql` | Types d’équipements personnalisés. |
+| `004_equipment_subnet_mask.sql` | Masque de sous-réseau des équipements. |
+| `005_equipment_ptp_relationship.sql` | Rattachement des équipements aux antennes PTP et adaptation de champs techniques. |
+| `006_client_accounts.sql` | Table `comptes_clients` requise pour les comptes et la connexion des clients. |
+
+N’exécutez que les migrations correspondant aux fonctionnalités utilisées ou aux erreurs de table manquante constatées. Une migration déjà appliquée ne doit pas être rejouée si son SQL n’est pas conçu pour cela.
+
+**État attendu pour l’espace client** : dans phpMyAdmin, la requête `SHOW TABLES LIKE 'comptes_clients';` retourne la table `comptes_clients`. La liste d’administration des clients et la connexion client peuvent alors interroger les comptes clients.
+
+**Fonctionnement** : une migration complète un schéma existant sans réinitialiser toutes les tables. La migration 006 crée la table des mots de passe clients hachés et la relie à la table `clients`.
+
+## 5. Créer le premier compte administrateur
+
+**Action** : ouvrez la page de connexion et cliquez sur **Créer le compte administrateur**. Choisissez un nom complet, un identifiant et un mot de passe de 12 à 72 octets.
+
+**État attendu** : vous êtes connecté et le tableau de bord s’affiche. L’option de création initiale disparaît dès qu’un compte utilisateur existe.
+
+**Fonctionnement** : le mot de passe est stocké avec `password_hash()`. L’application ne fournit aucun identifiant ou mot de passe par défaut. Les formulaires concernés sont protégés contre les requêtes CSRF.
+
+## 6. Utiliser l’espace d’administration
+
+**Action** : après connexion, utilisez les modules disponibles dans le menu, notamment **Clients** et **Équipements**.
+
+**État attendu** : les listes reflètent les données enregistrées en base. Les fiches client et équipement peuvent être ajoutées ou modifiées depuis leurs formulaires.
+
+**Fonctionnement**
+
+- **Tableau de bord** : présente des indicateurs, des paiements et du trafic provenant des tables de la base. Les graphiques ne peuvent afficher que les données effectivement enregistrées.
+- **Clients** : permet d’ajouter, modifier et supprimer une fiche client. La suppression est refusée si d’autres enregistrements y font référence.
+- **Équipements** : permet d’ajouter, modifier et supprimer des équipements. La suppression peut être refusée lorsqu’un autre enregistrement les référence.
+- Les modules marqués **BIENTÔT** ne sont pas encore des fonctions opérationnelles.
+
+## 7. Créer et utiliser un compte client
+
+**Action** : assurez-vous que la migration `006_client_accounts.sql` est appliquée. Dans **Clients**, créez ou modifiez une fiche et saisissez le mot de passe client ainsi que sa confirmation. Un mot de passe de 12 à 72 octets est requis pour créer l’accès; laissez les deux champs vides en modification pour conserver le mot de passe existant.
+
+**État attendu** : la fiche indique que l’espace client est activé. Depuis **Accéder à votre espace** sur la page de connexion, le client se connecte avec son code client et le mot de passe défini par l’administrateur.
+
+**Fonctionnement** : il n’y a pas d’inscription publique. Un client doit avoir une fiche active et un mot de passe configuré. Son espace affiche ses abonnements ainsi que les mesures de consommation disponibles pour ses abonnements sur les 30 derniers jours. Sans mesures enregistrées, la page indique qu’aucune mesure n’est disponible; l’application ne fabrique pas de données. Le client ne voit que les données rattachées à son propre compte et peut se déconnecter depuis son espace.
+
+## 8. Configurer la récupération de mot de passe (facultatif)
+
+**Action** : appliquez `001_password_resets.sql`, puis configurez dans l’environnement Apache :
+
+- `APP_BASE_URL` (par exemple `http://localhost/Smart_vision_Manager` en local ou l’URL HTTPS publique en production)
+- `MAIL_FROM`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`
+- `SMTP_ENCRYPTION` (`tls` pour le port 587 ou `ssl` pour le port 465)
+
+Pour Gmail, utilisez `smtp.gmail.com`, le port `587`, le chiffrement `tls` et un mot de passe d’application Google. Redémarrez Apache après modification de son environnement.
+
+**État attendu** : une demande valide affiche un message de confirmation générique; si le compte correspond et que le SMTP fonctionne, il reçoit un lien temporaire.
+
+**Fonctionnement** : le jeton de réinitialisation expire après une heure et son empreinte est enregistrée en base. N’ajoutez jamais le mot de passe SMTP aux fichiers du dépôt. Un compte doit avoir une adresse e-mail enregistrée.
+
+## 9. Préparer le déploiement
+
+**État attendu avant mise en production** : l’application est servie en HTTPS et MySQL utilise un compte dédié disposant uniquement des droits nécessaires.
+
+**Fonctionnement et précautions** : les cookies de session sont configurés `HttpOnly` et `SameSite=Lax`; en HTTPS, le cookie est également marqué `Secure`. Les connexions client et administration sont distinctes. Les mots de passe ne sont jamais stockés en clair. Tailwind, Chart.js et certaines polices sont chargés par CDN dans ce prototype; pour un déploiement, compilez localement les ressources front-end et épinglez leurs versions.
