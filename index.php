@@ -51,12 +51,20 @@ try {
         exit;
     }
 
-    if (in_array($action, ['client-login', 'client-dashboard', 'client-logout'], true)) {
+    if (in_array($action, [
+        'client-login',
+        'client-dashboard',
+        'client-change-password',
+        'client-profile',
+        'client-logout',
+    ], true)) {
         $controller = new \App\Controllers\ClientPortalController(new Client($connection));
 
         match ($action) {
             'client-login' => $controller->login(),
             'client-dashboard' => $controller->dashboard(),
+            'client-change-password' => $controller->changePassword(),
+            'client-profile' => $controller->updateProfile(),
             'client-logout' => $controller->logout(),
         };
         exit;

@@ -102,6 +102,7 @@ CREATE TABLE clients (
 CREATE TABLE comptes_clients (
   id_client BIGINT UNSIGNED PRIMARY KEY,
   mot_de_passe VARCHAR(255) NOT NULL,
+  password_change_required TINYINT(1) NOT NULL DEFAULT 0,
   date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   date_modification TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_comptes_clients_client FOREIGN KEY (id_client) REFERENCES clients(id_client)

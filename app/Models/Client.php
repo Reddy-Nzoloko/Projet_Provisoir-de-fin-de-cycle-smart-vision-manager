@@ -110,7 +110,7 @@ final class Client
         $statement = $this->connection->prepare(
             "SELECT c.id_client, c.code_client,
                     TRIM(CONCAT_WS(' ', c.prenom, c.nom, c.postnom)) AS nom_complet,
-                    cc.mot_de_passe
+                    cc.mot_de_passe, cc.password_change_required
              FROM comptes_clients cc
              INNER JOIN clients c ON c.id_client = cc.id_client
              WHERE c.code_client = :code AND c.statut = 'actif'
@@ -131,7 +131,8 @@ final class Client
     public function portalProfile(int $id): ?array
     {
         $statement = $this->connection->prepare(
-            "SELECT c.id_client, c.code_client,
+            "SELECT c.id_client, c.code_client, c.nom, c.postnom, c.prenom,
+                    c.telephone, c.email, c.adresse, cc.password_change_required,
                     TRIM(CONCAT_WS(' ', c.prenom, c.nom, c.postnom)) AS nom_complet
              FROM clients c
              INNER JOIN comptes_clients cc ON cc.id_client = c.id_client
@@ -142,6 +143,63 @@ final class Client
         $client = $statement->fetch();
 
         return $client ?: null;
+    }
+
+    public function updatePortalProfile(int $clientId, array $data): void
+    {
+        $statement = $this->connection->prepare(
+            "UPDATE clients
+             SET nom = :nom,
+                 postnom = :postnom,
+                 prenom = :prenom,
+                 telephone = :telephone,
+                 email = :email,
+                 adresse = :adresse
+             WHERE id_client = :client_id AND statut = 'actif'"
+        );
+        $statement->execute($data + ['client_id' => $clientId]);
+    }
+
+    public function updatePortalPassword(int $clientId, string $currentPassword, string $newPassword): bool
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $statement = $this->connection->prepare(
+                'SELECT mot_de_passe
+                 FROM comptes_clients
+                 WHERE id_client = :client_id
+                 FOR UPDATE'
+            );
+            $statement->execute(['client_id' => $clientId]);
+            $passwordHash = $statement->fetchColumn();
+
+            if (!is_string($passwordHash) || !password_verify($currentPassword, $passwordHash)) {
+                $this->connection->rollBack();
+                return false;
+            }
+
+            $update = $this->connection->prepare(
+                'UPDATE comptes_clients
+                 SET mot_de_passe = :password_hash,
+                     password_change_required = 0,
+                     date_modification = CURRENT_TIMESTAMP
+                 WHERE id_client = :client_id'
+            );
+            $update->execute([
+                'password_hash' => password_hash($newPassword, PASSWORD_DEFAULT),
+                'client_id' => $clientId,
+            ]);
+            $this->connection->commit();
+
+            return true;
+        } catch (\Throwable $exception) {
+            if ($this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 
     public function portalSubscriptions(int $clientId): array
@@ -186,10 +244,11 @@ final class Client
     private function savePassword(int $clientId, string $passwordHash): void
     {
         $statement = $this->connection->prepare(
-            'INSERT INTO comptes_clients (id_client, mot_de_passe)
-             VALUES (:client_id, :password_hash)
+            'INSERT INTO comptes_clients (id_client, mot_de_passe, password_change_required)
+             VALUES (:client_id, :password_hash, 1)
              ON DUPLICATE KEY UPDATE
                  mot_de_passe = VALUES(mot_de_passe),
+                 password_change_required = 1,
                  date_modification = CURRENT_TIMESTAMP'
         );
         $statement->execute([

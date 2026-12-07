@@ -44,6 +44,13 @@ $statusLabels = [
             </form>
         </header>
 
+        <?php if ($success !== null): ?>
+            <div class="mt-6 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-700" role="status"><?= $escape($success) ?></div>
+        <?php endif; ?>
+        <?php if ($error !== null): ?>
+            <div class="mt-6 rounded-xl border border-stone-300 bg-stone-100 px-4 py-3 text-sm text-stone-800" role="alert"><?= $escape($error) ?></div>
+        <?php endif; ?>
+
         <section class="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Consommation des 30 derniers jours">
             <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                 <p class="text-sm text-stone-500">Trafic total · 30 jours</p>
@@ -57,6 +64,46 @@ $statusLabels = [
                 <p class="text-sm text-stone-500">Données envoyées</p>
                 <p class="mt-3 text-2xl font-semibold"><?= $escape($formatBytes($totalSent)) ?></p>
             </article>
+        </section>
+
+        <section class="mt-8 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-semibold">Mon profil</h2>
+                    <p class="mt-1 text-sm text-stone-500">Modifiez vos coordonnées personnelles.</p>
+                </div>
+                <a href="index.php?action=client-change-password" class="rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium hover:bg-stone-50">Changer mon mot de passe</a>
+            </div>
+            <form action="index.php?action=client-profile" method="post" class="mt-5 grid gap-4 sm:grid-cols-2">
+                <input type="hidden" name="csrf_token" value="<?= $escape(\App\Core\Session::csrfToken()) ?>">
+                <div>
+                    <label for="prenom" class="block text-sm font-medium">Prénom</label>
+                    <input id="prenom" name="prenom" maxlength="100" value="<?= $escape($client['prenom']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label for="nom" class="block text-sm font-medium">Nom *</label>
+                    <input id="nom" name="nom" required maxlength="100" value="<?= $escape($client['nom']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label for="postnom" class="block text-sm font-medium">Postnom</label>
+                    <input id="postnom" name="postnom" maxlength="100" value="<?= $escape($client['postnom']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label for="telephone" class="block text-sm font-medium">Téléphone *</label>
+                    <input id="telephone" name="telephone" required maxlength="30" value="<?= $escape($client['telephone']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label for="email" class="block text-sm font-medium">E-mail</label>
+                    <input id="email" name="email" type="email" maxlength="190" value="<?= $escape($client['email']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label for="adresse" class="block text-sm font-medium">Adresse</label>
+                    <input id="adresse" name="adresse" maxlength="255" value="<?= $escape($client['adresse']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="rounded-xl bg-stone-950 px-5 py-3 text-sm font-medium text-white hover:bg-stone-800">Enregistrer mon profil</button>
+                </div>
+            </form>
         </section>
 
         <section class="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">

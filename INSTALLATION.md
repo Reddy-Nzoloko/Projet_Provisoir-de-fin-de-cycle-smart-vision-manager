@@ -63,6 +63,7 @@ Ce message est générique : il peut signaler une connexion impossible **ou une 
 | `004_equipment_subnet_mask.sql` | Masque de sous-réseau des équipements. |
 | `005_equipment_ptp_relationship.sql` | Rattachement des équipements aux antennes PTP et adaptation de champs techniques. |
 | `006_client_accounts.sql` | Table `comptes_clients` requise pour les comptes et la connexion des clients. |
+| `007_client_password_change.sql` | Oblige le client à remplacer le mot de passe temporaire remis par l’administrateur. |
 
 N’exécutez que les migrations correspondant aux fonctionnalités utilisées ou aux erreurs de table manquante constatées. Une migration déjà appliquée ne doit pas être rejouée si son SQL n’est pas conçu pour cela.
 
@@ -93,11 +94,11 @@ N’exécutez que les migrations correspondant aux fonctionnalités utilisées o
 
 ## 7. Créer et utiliser un compte client
 
-**Action** : assurez-vous que la migration `006_client_accounts.sql` est appliquée. Dans **Clients**, créez ou modifiez une fiche et saisissez le mot de passe client ainsi que sa confirmation. Un mot de passe de 12 à 72 octets est requis pour créer l’accès; laissez les deux champs vides en modification pour conserver le mot de passe existant.
+**Action** : assurez-vous que les migrations `006_client_accounts.sql` et `007_client_password_change.sql` sont appliquées. Dans **Clients**, créez ou modifiez une fiche et saisissez un mot de passe temporaire ainsi que sa confirmation. Remettez ce mot de passe au client par un canal sûr. Un mot de passe temporaire de 12 à 72 octets est requis pour créer ou réinitialiser son accès; laissez les deux champs vides en modification pour conserver le mot de passe actuel.
 
-**État attendu** : la fiche indique que l’espace client est activé. Depuis **Accéder à votre espace** sur la page de connexion, le client se connecte avec son code client et le mot de passe défini par l’administrateur.
+**État attendu** : la fiche indique que l’espace client est activé. À sa première connexion avec son code client et le mot de passe temporaire, le client est invité à choisir son mot de passe personnel avant de pouvoir accéder à son espace.
 
-**Fonctionnement** : il n’y a pas d’inscription publique. Un client doit avoir une fiche active et un mot de passe configuré. Son espace affiche ses abonnements ainsi que les mesures de consommation disponibles pour ses abonnements sur les 30 derniers jours. Sans mesures enregistrées, la page indique qu’aucune mesure n’est disponible; l’application ne fabrique pas de données. Le client ne voit que les données rattachées à son propre compte et peut se déconnecter depuis son espace.
+**Fonctionnement** : il n’y a pas d’inscription publique. Un client doit avoir une fiche active et un mot de passe configuré par l’administrateur. Celui-ci ne voit ni ne récupère le mot de passe en clair. Le changement du mot de passe temporaire est obligatoire à la première connexion; le client doit saisir le mot de passe temporaire, puis le nouveau mot de passe deux fois. Ensuite, il peut changer son mot de passe depuis son profil, en confirmant le mot de passe actuel. Dans **Mon profil**, il peut modifier son prénom, son nom, son postnom, son téléphone, son e-mail et son adresse; le code client, le statut et les notes restent sous contrôle administratif. Son espace affiche aussi ses abonnements et les mesures de consommation disponibles sur les 30 derniers jours. Le client ne voit que les données rattachées à son propre compte et peut se déconnecter depuis son espace.
 
 ## 8. Configurer la récupération de mot de passe (facultatif)
 
