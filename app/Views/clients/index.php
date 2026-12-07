@@ -79,9 +79,9 @@ $form = $editing ?? [
                 <h3 class="text-sm font-medium">Accès à l’espace client</h3>
                 <p class="mt-1 text-xs leading-5 text-stone-500">Remettez ce mot de passe temporaire au client. Il devra le remplacer à sa première connexion. Laissez les champs vides pour conserver le mot de passe actuel.</p>
                 <label class="mt-3 block text-sm font-medium" for="client_password">Mot de passe temporaire</label>
-                <input id="client_password" name="client_password" type="password" autocomplete="new-password" minlength="12" maxlength="72" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                <input id="client_password" name="client_password" type="password" autocomplete="new-password" minlength="6" maxlength="72" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
                 <label class="mt-3 block text-sm font-medium" for="client_password_confirmation">Confirmer le mot de passe temporaire</label>
-                <input id="client_password_confirmation" name="client_password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                <input id="client_password_confirmation" name="client_password_confirmation" type="password" autocomplete="new-password" minlength="6" maxlength="72" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
             </div>
 
             <label class="mt-4 block text-sm font-medium" for="adresse">Adresse</label>

@@ -39,12 +39,12 @@ $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, 
                 </div>
                 <div>
                     <label for="new_password" class="block text-sm font-medium">Nouveau mot de passe</label>
-                    <input id="new_password" name="new_password" type="password" required autocomplete="new-password" minlength="12" maxlength="72" class="mt-2 block w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-500 focus:ring-4 focus:ring-stone-100">
-                    <p class="mt-2 text-xs text-stone-500">12 à 72 octets.</p>
+                    <input id="new_password" name="new_password" type="password" required autocomplete="new-password" minlength="6" maxlength="72" class="mt-2 block w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-500 focus:ring-4 focus:ring-stone-100">
+                    <p class="mt-2 text-xs text-stone-500">Au moins 6 caractères, 72 octets maximum.</p>
                 </div>
                 <div>
                     <label for="password_confirmation" class="block text-sm font-medium">Confirmer le nouveau mot de passe</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" minlength="12" maxlength="72" class="mt-2 block w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-500 focus:ring-4 focus:ring-stone-100">
+                    <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" minlength="6" maxlength="72" class="mt-2 block w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-500 focus:ring-4 focus:ring-stone-100">
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <button type="submit" class="rounded-xl bg-stone-950 px-5 py-3 text-sm font-medium text-white hover:bg-stone-800">Enregistrer le mot de passe</button>

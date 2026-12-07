@@ -107,11 +107,12 @@ final class ClientPortalController
                 $currentPassword = $this->postString('current_password');
                 $newPassword = $this->postString('new_password');
                 $confirmation = $this->postString('password_confirmation');
+                $newPasswordCharacterCount = preg_match_all('/./us', $newPassword, $newPasswordCharacters);
 
                 if ($currentPassword === '' || strlen($currentPassword) > 1024) {
                     $error = 'Saisissez le mot de passe temporaire ou actuel.';
-                } elseif (strlen($newPassword) < 12 || strlen($newPassword) > 72) {
-                    $error = 'Choisissez un nouveau mot de passe de 12 à 72 octets.';
+                } elseif ($newPasswordCharacterCount === false || $newPasswordCharacterCount < 6 || strlen($newPassword) > 72) {
+                    $error = 'Choisissez un nouveau mot de passe d’au moins 6 caractères (72 octets maximum).';
                 } elseif (hash_equals($currentPassword, $newPassword)) {
                     $error = 'Le nouveau mot de passe doit être différent du mot de passe temporaire ou actuel.';
                 } elseif (!hash_equals($newPassword, $confirmation)) {

@@ -117,8 +117,10 @@ final class ClientController
         $password = $this->postString('client_password');
         $confirmation = $this->postString('client_password_confirmation');
         if ($password !== '' || $confirmation !== '') {
-            if (strlen($password) < 12 || strlen($password) > 72) {
-                return 'Le mot de passe client doit contenir entre 12 et 72 octets.';
+            if (preg_match_all('/./us', $password, $passwordCharacters) === false
+                || count($passwordCharacters[0]) < 6
+                || strlen($password) > 72) {
+                return 'Le mot de passe temporaire doit contenir au moins 6 caractères (72 octets maximum).';
             }
             if (!hash_equals($password, $confirmation)) {
                 return 'Les deux mots de passe client ne correspondent pas.';
