@@ -75,6 +75,15 @@ $form = $editing ?? [
             <label class="mt-4 block text-sm font-medium" for="email">Email</label>
             <input id="email" name="email" type="email" maxlength="190" value="<?= $escape($form['email']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
 
+            <div class="mt-5 border-t border-stone-100 pt-4">
+                <h3 class="text-sm font-medium">Accès à l’espace client</h3>
+                <p class="mt-1 text-xs leading-5 text-stone-500">Le client se connectera avec son code client. Laissez ces champs vides pour conserver le mot de passe actuel.</p>
+                <label class="mt-3 block text-sm font-medium" for="client_password">Mot de passe client</label>
+                <input id="client_password" name="client_password" type="password" autocomplete="new-password" minlength="12" maxlength="72" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+                <label class="mt-3 block text-sm font-medium" for="client_password_confirmation">Confirmer le mot de passe</label>
+                <input id="client_password_confirmation" name="client_password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
+            </div>
+
             <label class="mt-4 block text-sm font-medium" for="adresse">Adresse</label>
             <input id="adresse" name="adresse" maxlength="255" value="<?= $escape($form['adresse']) ?>" class="mt-2 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm">
 
@@ -100,17 +109,18 @@ $form = $editing ?? [
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-stone-100 text-xs uppercase text-stone-400">
-                        <tr><th class="px-5 py-3">Client</th><th class="px-5 py-3">Contact</th><th class="px-5 py-3">Adresse</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3 text-right">Actions</th></tr>
+                        <tr><th class="px-5 py-3">Client</th><th class="px-5 py-3">Contact</th><th class="px-5 py-3">Adresse</th><th class="px-5 py-3">Statut</th><th class="px-5 py-3">Espace client</th><th class="px-5 py-3 text-right">Actions</th></tr>
                     </thead>
                     <tbody>
                     <?php if ($clients === []): ?>
-                        <tr><td colspan="5" class="px-5 py-12 text-center text-stone-500">Aucun client enregistré.</td></tr>
+                        <tr><td colspan="6" class="px-5 py-12 text-center text-stone-500">Aucun client enregistré.</td></tr>
                     <?php else: foreach ($clients as $item): ?>
                         <tr class="border-b border-stone-100 last:border-0">
                             <td class="px-5 py-4"><div class="font-medium"><?= $escape(trim($item['prenom'] . ' ' . $item['nom'] . ' ' . $item['postnom'])) ?></div><div class="mt-1 text-xs text-stone-400"><?= $escape($item['code_client']) ?></div></td>
                             <td class="px-5 py-4"><div><?= $escape($item['telephone']) ?></div><div class="mt-1 text-xs text-stone-500"><?= $escape($item['email'] ?: 'Email non renseigné') ?></div></td>
                             <td class="px-5 py-4 text-stone-600"><?= $escape($item['adresse'] ?: 'Non renseignée') ?></td>
                             <td class="px-5 py-4"><?= $escape(ucfirst($item['statut'])) ?></td>
+                            <td class="px-5 py-4"><?= (bool) $item['compte_client_configure'] ? 'Activé' : 'Non activé' ?></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
                                     <a href="index.php?action=clients&amp;edit=<?= (int) $item['id_client'] ?>" class="rounded-lg border border-stone-200 px-3 py-2 text-xs hover:bg-stone-50">Modifier</a>

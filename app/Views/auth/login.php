@@ -66,6 +66,9 @@ $success = \App\Core\Session::consumeFlash('success');
                             <a href="index.php?action=setup" class="font-semibold text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900">Créer le compte administrateur</a>
                         </p>
                     <?php endif; ?>
+                    <p class="mt-5 text-center text-sm text-stone-500">Vous êtes client ?
+                        <a href="index.php?action=client-login" class="font-semibold text-stone-900 underline decoration-stone-300 underline-offset-4">Accéder à votre espace</a>
+                    </p>
                     <p class="mt-10 text-center text-xs text-stone-400">Accès réservé aux utilisateurs autorisés.</p>
                 </div>
             </div>

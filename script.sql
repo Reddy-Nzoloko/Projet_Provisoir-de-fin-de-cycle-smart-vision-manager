@@ -37,6 +37,7 @@ DROP TABLE IF EXISTS acces_clients;
 DROP TABLE IF EXISTS liaisons_reseau;
 DROP TABLE IF EXISTS equipements;
 DROP TABLE IF EXISTS stations;
+DROP TABLE IF EXISTS comptes_clients;
 DROP TABLE IF EXISTS clients;
 DROP TABLE IF EXISTS utilisateurs;
 DROP TABLE IF EXISTS roles;
@@ -96,6 +97,15 @@ CREATE TABLE clients (
   INDEX idx_clients_nom (nom, postnom, prenom),
   INDEX idx_clients_telephone (telephone),
   INDEX idx_clients_statut (statut)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE comptes_clients (
+  id_client BIGINT UNSIGNED PRIMARY KEY,
+  mot_de_passe VARCHAR(255) NOT NULL,
+  date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  date_modification TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_comptes_clients_client FOREIGN KEY (id_client) REFERENCES clients(id_client)
+    ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE stations (

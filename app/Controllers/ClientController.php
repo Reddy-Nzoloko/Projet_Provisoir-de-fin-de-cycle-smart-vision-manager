@@ -45,16 +45,22 @@ final class ClientController
                         $error = $errors;
                     } else {
                         $data = $this->data();
+                        $password = $this->postString('client_password');
+                        $passwordHash = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
                         try {
                             if ($operation === 'update') {
-                                $this->client->update((int) ($_POST['id_client'] ?? 0), $data);
+                                $this->client->update((int) ($_POST['id_client'] ?? 0), $data, $passwordHash);
                                 $success = 'Client mis à jour.';
                             } else {
-                                $this->client->create($data);
+                                $this->client->create($data, $passwordHash);
                                 $success = 'Client enregistré.';
                             }
                         } catch (PDOException $exception) {
-                            $error = 'Impossible d’enregistrer ce client. Vérifiez que le code client est unique.';
+                            if (($exception->errorInfo[1] ?? null) !== 1062) {
+                                throw $exception;
+                            }
+
+                            $error = 'Ce code client est déjà utilisé.';
                         }
                     }
                 }
@@ -106,6 +112,17 @@ final class ClientController
         }
         if ($email !== '' && (strlen($email) > 190 || filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
             return 'Saisissez une adresse email valide.';
+        }
+
+        $password = $this->postString('client_password');
+        $confirmation = $this->postString('client_password_confirmation');
+        if ($password !== '' || $confirmation !== '') {
+            if (strlen($password) < 12 || strlen($password) > 72) {
+                return 'Le mot de passe client doit contenir entre 12 et 72 octets.';
+            }
+            if (!hash_equals($password, $confirmation)) {
+                return 'Les deux mots de passe client ne correspondent pas.';
+            }
         }
 
         return null;

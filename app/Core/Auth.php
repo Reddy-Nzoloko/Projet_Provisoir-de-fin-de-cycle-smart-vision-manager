@@ -13,16 +13,39 @@ final class Auth
         return is_array($user) ? $user : null;
     }
 
+    public static function client(): ?array
+    {
+        $client = $_SESSION['client'] ?? null;
+
+        return is_array($client) ? $client : null;
+    }
+
     public static function login(array $user): void
     {
         if (!session_regenerate_id(true)) {
             throw new \RuntimeException('Unable to renew the authenticated session.');
         }
 
+        unset($_SESSION['client']);
         $_SESSION['user'] = [
             'id' => (int) $user['id_utilisateur'],
             'name' => (string) $user['nom_complet'],
             'role' => (string) $user['nom_role'],
+        ];
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    public static function loginClient(array $client): void
+    {
+        if (!session_regenerate_id(true)) {
+            throw new \RuntimeException('Unable to renew the authenticated session.');
+        }
+
+        unset($_SESSION['user']);
+        $_SESSION['client'] = [
+            'id' => (int) $client['id_client'],
+            'name' => (string) $client['nom_complet'],
+            'code' => (string) $client['code_client'],
         ];
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }

@@ -14,6 +14,7 @@ require __DIR__ . '/app/Controllers/AuthController.php';
 require __DIR__ . '/app/Controllers/DashboardController.php';
 require __DIR__ . '/app/Controllers/EquipmentController.php';
 require __DIR__ . '/app/Controllers/ClientController.php';
+require __DIR__ . '/app/Controllers/ClientPortalController.php';
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
@@ -46,6 +47,17 @@ try {
             'logout' => $controller->logout(),
             'forgot-password' => $controller->requestPasswordReset(),
             'reset-password' => $controller->resetPassword(),
+        };
+        exit;
+    }
+
+    if (in_array($action, ['client-login', 'client-dashboard', 'client-logout'], true)) {
+        $controller = new \App\Controllers\ClientPortalController(new Client($connection));
+
+        match ($action) {
+            'client-login' => $controller->login(),
+            'client-dashboard' => $controller->dashboard(),
+            'client-logout' => $controller->logout(),
         };
         exit;
     }
