@@ -10,10 +10,12 @@ require __DIR__ . '/app/Models/User.php';
 require __DIR__ . '/app/Models/Dashboard.php';
 require __DIR__ . '/app/Models/Equipment.php';
 require __DIR__ . '/app/Models/Client.php';
+require __DIR__ . '/app/Models/ClientAccess.php';
 require __DIR__ . '/app/Controllers/AuthController.php';
 require __DIR__ . '/app/Controllers/DashboardController.php';
 require __DIR__ . '/app/Controllers/EquipmentController.php';
 require __DIR__ . '/app/Controllers/ClientController.php';
+require __DIR__ . '/app/Controllers/ClientAccessController.php';
 require __DIR__ . '/app/Controllers/ClientPortalController.php';
 
 use App\Controllers\AuthController;
@@ -99,6 +101,22 @@ try {
         }
 
         (new \App\Controllers\ClientController(new Client($connection)))->index();
+        exit;
+    }
+
+    if ($action === 'acces-clients') {
+        if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
+            http_response_code(405);
+            header('Allow: GET, POST');
+            exit;
+        }
+
+        if (Auth::user() === null) {
+            header('Location: index.php?action=login', true, 303);
+            exit;
+        }
+
+        (new \App\Controllers\ClientAccessController(new \App\Models\ClientAccess($connection)))->index();
         exit;
     }
 

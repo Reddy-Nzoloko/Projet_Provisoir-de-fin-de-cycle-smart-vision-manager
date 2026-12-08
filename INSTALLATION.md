@@ -90,7 +90,10 @@ N’exécutez que les migrations correspondant aux fonctionnalités utilisées o
 - **Tableau de bord** : présente des indicateurs, des paiements et du trafic provenant des tables de la base. Les graphiques ne peuvent afficher que les données effectivement enregistrées.
 - **Clients** : permet d’ajouter, modifier et supprimer une fiche client. La suppression est refusée si d’autres enregistrements y font référence.
 - **Équipements** : permet d’ajouter, modifier et supprimer des équipements. La suppression peut être refusée lorsqu’un autre enregistrement les référence.
+- **Accès clients** : relie un client actif à un équipement enregistré, et éventuellement à une station. Après avoir ajouté le client et son matériel, ouvrez ce module depuis le menu **Accès clients**, ou utilisez **Créer un accès** dans la ligne du client. Indiquez le nom de l’accès, puis sélectionnez le matériel, la station et le statut. Un même équipement ne peut pas être affecté à plusieurs accès en attente, actifs ou suspendus. Un accès associé à un abonnement ou à un historique ne peut pas être supprimé; changez son statut ou résiliez-le pour garder l’historique.
 - Les modules marqués **BIENTÔT** ne sont pas encore des fonctions opérationnelles.
+
+**État attendu** : la liste **Accès clients** affiche le client, le matériel associé, la station et le statut. L’accès créé constitue le rattachement administratif entre le client et son matériel; il peut ensuite être utilisé pour relier un abonnement au bon client.
 
 ## 7. Créer et utiliser un compte client
 

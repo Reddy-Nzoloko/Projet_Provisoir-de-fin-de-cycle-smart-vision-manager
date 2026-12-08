@@ -32,6 +32,7 @@ $monthName = strtr($monthName, $frenchMonths);
 $navigation = [
     ['label' => 'Vue d’ensemble', 'icon' => 'grid', 'active' => true],
     ['label' => 'Clients', 'icon' => 'users', 'active' => false, 'action' => 'clients'],
+    ['label' => 'Accès clients', 'icon' => 'network', 'active' => false, 'action' => 'acces-clients'],
     ['label' => 'Réseau', 'icon' => 'network', 'active' => false],
     ['label' => 'Équipements', 'icon' => 'server', 'active' => false, 'action' => 'equipements'],
     ['label' => 'Abonnements', 'icon' => 'layers', 'active' => false],

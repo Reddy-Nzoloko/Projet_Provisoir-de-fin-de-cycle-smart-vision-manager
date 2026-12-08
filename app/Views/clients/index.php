@@ -34,7 +34,10 @@ $form = $editing ?? [
 <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <header class="flex flex-wrap items-center justify-between gap-4">
         <div>
-            <a href="index.php" class="text-sm text-stone-500 hover:text-stone-900">← Tableau de bord</a>
+            <div class="flex flex-wrap gap-4">
+                <a href="index.php" class="text-sm text-stone-500 hover:text-stone-900">← Tableau de bord</a>
+                <a href="index.php?action=acces-clients" class="text-sm font-medium text-stone-700 hover:text-stone-950">Gérer les accès clients →</a>
+            </div>
             <h1 class="mt-2 text-3xl font-semibold tracking-tight">Clients</h1>
         </div>
         <div class="flex h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-xs text-stone-600">
@@ -123,6 +126,9 @@ $form = $editing ?? [
                             <td class="px-5 py-4"><?= (bool) $item['compte_client_configure'] ? 'Activé' : 'Non activé' ?></td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
+                                    <?php if ($item['statut'] === 'actif'): ?>
+                                        <a href="index.php?action=acces-clients&amp;client_id=<?= (int) $item['id_client'] ?>" class="rounded-lg border border-stone-200 px-3 py-2 text-xs hover:bg-stone-50">Créer un accès</a>
+                                    <?php endif; ?>
                                     <a href="index.php?action=clients&amp;edit=<?= (int) $item['id_client'] ?>" class="rounded-lg border border-stone-200 px-3 py-2 text-xs hover:bg-stone-50">Modifier</a>
                                     <form action="index.php?action=clients" method="post" onsubmit="return confirm('Supprimer ce client ?')">
                                         <input type="hidden" name="csrf_token" value="<?= $escape(\App\Core\Session::csrfToken()) ?>">
